@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { CMS_SERVER_BASE_URL } from '$lib/server/cms';
+import { IS_PROD } from '$lib/env';
 import { fetchFromAPI, getHeaders } from '$lib/utils/shared';
 import { renderPageMarkdown } from '$lib/server/markdown';
 import { findRedirect, REDIRECT_HEADERS } from '$lib/server/redirects';
@@ -97,6 +98,10 @@ async function withCompleteLists(page: CmsContent): Promise<CmsContent> {
  * step, and it mirrors that route's rules: home lives at the root, a path that
  * is not the page's own redirects to the one that is, and so does a path the
  * editors redirected.
+ *
+ * Markdown has no `<meta>` to carry robots directives, so the ones the HTML
+ * page declares travel as an `X-Robots-Tag` header: a page the editors keep out
+ * of search engines stays out in both representations.
  */
 export const GET: RequestHandler = async ({ params, url, setHeaders }) => {
 	const path = params.slug ?? '';
@@ -123,7 +128,10 @@ export const GET: RequestHandler = async ({ params, url, setHeaders }) => {
 	const canonicalPath = isHome ? 'index' : page.path;
 	if (path !== canonicalPath) redirect(301, `/${canonicalPath}.md`);
 
-	return new Response(renderPageMarkdown(await withCompleteLists(page), url.origin), {
-		headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
-	});
+	const headers = new Headers({ 'Content-Type': 'text/markdown; charset=utf-8' });
+
+	const robots = IS_PROD ? page.seo.robots : 'noindex, nofollow';
+	if (robots) headers.set('X-Robots-Tag', robots);
+
+	return new Response(renderPageMarkdown(await withCompleteLists(page), url.origin), { headers });
 };
