@@ -167,6 +167,11 @@ trait UtilsTaxonomies
      * tags-based taxonomy field. Stored values are term UUIDs, so they are
      * resolved to slugs (cached per predicate) before comparison.
      *
+     * A parent term the item also carries a sub-term of does not count: tagged
+     * with a parent and one of its sub-terms, the item is about that sub-term
+     * only, and must not match a selection narrowed to a sibling through its
+     * parent tag. Mirror of `matchesTerms()` in `website/src/lib/utils/filters.ts`.
+     *
      * `$expand` off means the slugs are matched as given, for a caller that
      * already resolved the selection with `resolveTaxonomySelection()`:
      * expanding again would widen a narrowed parent back to every sub-term.
@@ -175,17 +180,30 @@ trait UtilsTaxonomies
     {
         // On every call site the field name is also the taxonomy name (see taxonomyPage()).
         $slugs = $expand ? self::expandTaxonomySlugs($fieldName, $slugs) : $slugs;
-        $slugCache = [];
+        $taxonomy = self::taxonomyPage($fieldName);
+        $termCache = [];
 
-        return function ($item) use ($fieldName, $slugs, &$slugCache): bool {
-            $itemSlugs = array_map(function (string $uuid) use (&$slugCache) {
-                if (!array_key_exists($uuid, $slugCache)) {
-                    $slugCache[$uuid] = page($uuid)?->slug();
+        return function ($item) use ($fieldName, $slugs, $taxonomy, &$termCache): bool {
+            $tagged = [];
+            $coveredParents = [];
+
+            foreach ($item->{$fieldName}()->split(',') as $uuid) {
+                if (!array_key_exists($uuid, $termCache)) {
+                    $term = page($uuid);
+                    $parent = $term?->parent();
+                    $termCache[$uuid] = $term ? [
+                        'slug'   => $term->slug(),
+                        'parent' => $parent && $taxonomy && !$parent->is($taxonomy) ? $parent->slug() : null,
+                    ] : null;
                 }
-                return $slugCache[$uuid];
-            }, $item->{$fieldName}()->split(','));
 
-            return array_intersect($slugs, $itemSlugs) !== [];
+                if ($termCache[$uuid] === null) continue;
+
+                $tagged[] = $termCache[$uuid]['slug'];
+                if ($termCache[$uuid]['parent'] !== null) $coveredParents[] = $termCache[$uuid]['parent'];
+            }
+
+            return array_intersect($slugs, array_diff($tagged, $coveredParents)) !== [];
         };
     }
 

@@ -32,8 +32,30 @@ export const matchesSearch = (query: string, fields: (string | null | undefined)
 	return normalizeText(fields.filter(Boolean).join(' ')).includes(normalizedQuery);
 };
 
-export const matchesTerms = (selected: string[], terms: TaxonomyTerm[]): boolean =>
-	selected.length === 0 || terms.some((term) => selected.includes(term.slug));
+/**
+ * True when an item is tagged with one of the `selected` slugs, as expanded by
+ * `expandSelection()`. A parent term the item also carries a sub-term of does
+ * not count: tagged with a parent and one of its sub-terms, the item is about
+ * that sub-term only, and must not match a selection narrowed to a sibling
+ * through its parent tag. A parent tagged on its own still matches every
+ * sub-term, because a narrowed selection keeps the parent.
+ *
+ * Mirrored by `taxonomyMatcher()` in `cms/utils/traits/UtilsTaxonomies.php`.
+ */
+export const matchesTerms = (
+	selected: string[],
+	itemTerms: TaxonomyTerm[],
+	terms: TaxonomyFilterTerm[]
+): boolean => {
+	if (selected.length === 0) return true;
+
+	const tagged = new Set(itemTerms.map((term) => term.slug));
+	const isCoveredParent = (slug: string): boolean =>
+		terms.find((term) => term.slug === slug)?.children.some((child) => tagged.has(child.slug)) ??
+		false;
+
+	return [...tagged].some((slug) => selected.includes(slug) && !isCoveredParent(slug));
+};
 
 /**
  * Keeps the taxonomy order defined in the CMS but only offers terms actually

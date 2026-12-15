@@ -66,7 +66,7 @@
 
 	// Titles only, by design: descriptions and the dropdown's terms are not searched.
 	const matchesFilters = (event: AgendaEventCard): boolean =>
-		matchesTerms(publicFilter, event.publics) && matchesSearch(search, [event.title]);
+		matchesTerms(publicFilter, event.publics, publicTerms) && matchesSearch(search, [event.title]);
 
 	const upcoming = $derived(page.upcomingEvents.filter(matchesFilters));
 
