@@ -77,9 +77,9 @@
 	const publicFilter = $derived(expandSelection(activePublics, publicTerms));
 
 	const matchesFilters = (faq: FaqItem): boolean =>
-		matchesTerms(resourceFilter, faq.resourcesTaxonomy) &&
-		matchesTerms(programFilter, faq.programs) &&
-		matchesTerms(publicFilter, faq.publics) &&
+		matchesTerms(resourceFilter, faq.resourcesTaxonomy, resourceTerms) &&
+		matchesTerms(programFilter, faq.programs, programTerms) &&
+		matchesTerms(publicFilter, faq.publics, publicTerms) &&
 		matchesSearch(search, [faq.question, stripTags(faq.answer)]);
 
 	const isFiltering = $derived(
