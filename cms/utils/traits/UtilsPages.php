@@ -385,15 +385,10 @@ trait UtilsPages
             $sort = self::MISSION_SORT_DEFAULT;
         }
 
-        // Matches the frontend's localeCompare(…, 'fr'): accented titles sort as a French reader expects, not by code point.
-        $collator = class_exists('Collator') ? new \Collator('fr_FR') : null;
-
         usort($items, match ($sort) {
             'dateDesc' => fn(array $a, array $b) => strcmp($b['date'], $a['date']),
             'dateAsc'  => fn(array $a, array $b) => strcmp($a['date'], $b['date']),
-            'titleAsc' => fn(array $a, array $b) => $collator
-                ? $collator->compare($a['title'], $b['title'])
-                : strcmp(self::normalizeForSearch($a['title']), self::normalizeForSearch($b['title'])),
+            'titleAsc' => fn(array $a, array $b) => self::compareTitles($a['title'], $b['title']),
         });
 
         return self::paginate(
@@ -402,6 +397,40 @@ trait UtilsPages
             $limit,
             fn(array $entry) => self::getMissionCardData($entry['page'])
         );
+    }
+
+    /**
+     * Card payloads of the open job offers of a job offers index: newest
+     * `publishedDate` first, offers published the same day in title order.
+     *
+     * @return array<int,array>
+     */
+    static function getJobOffers(\Kirby\Cms\Pages $offers): array
+    {
+        $items = self::filterOpenToApplications($offers)->values(fn($offer) => [
+            'page'  => $offer,
+            'date'  => (string)$offer->publishedDate()->toDate('Y-m-d'),
+            'title' => (string)$offer->title()->value(),
+        ]);
+
+        usort($items, fn(array $a, array $b) => strcmp($b['date'], $a['date'])
+            ?: self::compareTitles($a['title'], $b['title']));
+
+        return array_map(fn(array $entry) => self::getJobOfferCardData($entry['page']), $items);
+    }
+
+    /**
+     * Title order as a French reader expects it, not by code point: matches
+     * the frontend's `localeCompare(…, 'fr')`, so "Éducateur" sorts before "Formateur".
+     */
+    private static function compareTitles(string $a, string $b): int
+    {
+        static $collator;
+        $collator ??= class_exists('Collator') ? new \Collator('fr_FR') : false;
+
+        return $collator
+            ? $collator->compare($a, $b)
+            : strcmp(self::normalizeForSearch($a), self::normalizeForSearch($b));
     }
 
     /**
