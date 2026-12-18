@@ -325,7 +325,8 @@ trait UtilsPages
      * Whether a mission / job offer still accepts applications.
      *
      * A closed one stays online — its page keeps its URL and says so — but it
-     * leaves the index and the sitemap. The field is missing from every page
+     * leaves its listing, the site search and the sitemap, and is marked
+     * `noindex` for search engines. The field is missing from every page
      * saved before it existed, and those have to keep counting as open, hence
      * the `true` default rather than a bare `toBool()`.
      */
