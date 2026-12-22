@@ -53,6 +53,6 @@ tabs:
         templates:
           - project
         create: project
-        sortBy: date desc
+        sortBy: isDraft asc date desc
 
   seo: tabs/seo
