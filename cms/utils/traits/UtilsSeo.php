@@ -61,7 +61,7 @@ trait UtilsSeo
             'description'     => $meta->get('metaDescription')->value(),
             // Not the plugin's canonicalUrl(): it derives /pages/<id>, which does not exist on the frontend.
             'canonicalUrl'    => $kirbyPage->frontendUrl(),
-            'robots'          => $meta->robots(),
+            'robots'          => self::getRobots($kirbyPage, $meta),
             'locale'          => $meta->get('lang')->value(),
             'ogTitle'         => $meta->ogTitle()->value(),
             'ogDescription'   => $meta->get('ogDescription')->value(),
@@ -81,6 +81,26 @@ trait UtilsSeo
         $data['trackWithMatomo'] = $kirbyPage->trackWithMatomo()->toBool();
 
         return $data;
+    }
+
+    /**
+     * The robots directives of the SEO cascade, with `noindex` forced onto a
+     * mission / job offer closed to applications: its page stays online for the
+     * links already pointing to it, but search engines are asked to drop it
+     * while still following its links. Any other directive the editors set,
+     * `nofollow` included, is kept.
+     */
+    private static function getRobots(\Kirby\Cms\Page $page, \tobimori\Seo\Meta $meta): string
+    {
+        $robots = $meta->robots();
+
+        if (self::isOpenToApplications($page)) {
+            return $robots;
+        }
+
+        $directives = $robots === 'all' ? ['follow'] : explode(',', $robots);
+
+        return implode(',', array_unique(['noindex', ...$directives]));
     }
 
     /**

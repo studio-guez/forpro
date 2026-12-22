@@ -17,8 +17,7 @@ $json['intro'] = Utils::getRichText($page->intro());
 
 $json['noOffersText'] = Utils::getRichText($page->noOffersText());
 
-$json['jobOffers'] = array_values(Utils::filterOpenToApplications($page->children()->listed())
-    ->map(fn($offer) => Utils::getJobOfferCardData($offer))->data());
+$json['jobOffers'] = Utils::getJobOffers($page->children()->listed());
 
 $json['body'] = Utils::getBodyBlocks($page->body());
 

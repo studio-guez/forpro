@@ -1,0 +1,12 @@
+{
+  "name": "oplus/applications",
+  "description": "Open / closed state of job offers and missions for Kirby Panel queries",
+  "type": "kirby-plugin",
+  "version": "1.0.0",
+  "license": "proprietary",
+  "authors": [
+    {
+      "name": "Octoplus Solutions"
+    }
+  ]
+}

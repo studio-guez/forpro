@@ -325,12 +325,24 @@ trait UtilsPages
      * Whether a mission / job offer still accepts applications.
      *
      * A closed one stays online — its page keeps its URL and says so — but it
-     * leaves the index and the sitemap. The field is missing from every page
-     * saved before it existed, and those have to keep counting as open, hence
-     * the `true` default rather than a bare `toBool()`.
+     * leaves its listing, the site search and the sitemap, and is marked
+     * `noindex` for search engines.
+     *
+     * A job offer closes on its own once its `deadline` day is over (server
+     * time, Europe/Zurich); one without a deadline stays open. Its
+     * `openToApplications` value, left in the content of older offers, is
+     * ignored. A mission is closed by hand with that toggle, which is missing
+     * from every mission saved before it existed: those have to keep counting
+     * as open, hence the `true` default rather than a bare `toBool()`.
      */
     static function isOpenToApplications(\Kirby\Cms\Page $page): bool
     {
+        if ($page->intendedTemplate()->name() === 'job-offer') {
+            $deadline = $page->deadline()->toDate('Y-m-d');
+
+            return $deadline === null || $deadline >= date('Y-m-d');
+        }
+
         return $page->openToApplications()->toBool(true);
     }
 
@@ -384,15 +396,10 @@ trait UtilsPages
             $sort = self::MISSION_SORT_DEFAULT;
         }
 
-        // Matches the frontend's localeCompare(…, 'fr'): accented titles sort as a French reader expects, not by code point.
-        $collator = class_exists('Collator') ? new \Collator('fr_FR') : null;
-
         usort($items, match ($sort) {
             'dateDesc' => fn(array $a, array $b) => strcmp($b['date'], $a['date']),
             'dateAsc'  => fn(array $a, array $b) => strcmp($a['date'], $b['date']),
-            'titleAsc' => fn(array $a, array $b) => $collator
-                ? $collator->compare($a['title'], $b['title'])
-                : strcmp(self::normalizeForSearch($a['title']), self::normalizeForSearch($b['title'])),
+            'titleAsc' => fn(array $a, array $b) => self::compareTitles($a['title'], $b['title']),
         });
 
         return self::paginate(
@@ -401,6 +408,31 @@ trait UtilsPages
             $limit,
             fn(array $entry) => self::getMissionCardData($entry['page'])
         );
+    }
+
+    /**
+     * Card payloads of the open job offers of a job offers index, in the
+     * order editors set by drag and drop in the Panel.
+     *
+     * @return array<int,array>
+     */
+    static function getJobOffers(\Kirby\Cms\Pages $offers): array
+    {
+        return self::filterOpenToApplications($offers)->values(fn($offer) => self::getJobOfferCardData($offer));
+    }
+
+    /**
+     * Title order as a French reader expects it, not by code point: matches
+     * the frontend's `localeCompare(…, 'fr')`, so "Éducateur" sorts before "Formateur".
+     */
+    private static function compareTitles(string $a, string $b): int
+    {
+        static $collator;
+        $collator ??= class_exists('Collator') ? new \Collator('fr_FR') : false;
+
+        return $collator
+            ? $collator->compare($a, $b)
+            : strcmp(self::normalizeForSearch($a), self::normalizeForSearch($b));
     }
 
     /**

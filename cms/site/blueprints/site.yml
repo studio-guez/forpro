@@ -96,15 +96,10 @@ tabs:
       - width: 1/3
         sections:
           jobOffers:
+            extends: sections/job-offers
             label: "Offres d'emploi"
-            type: pages
-            image: false
             parent: site.index.template("job-offers").first()
             limit: 10
-            sortBy: openToApplications desc publishedDate desc
-            templates:
-              - job-offer
-            create: job-offer
 
           missions:
             label: "Missions"

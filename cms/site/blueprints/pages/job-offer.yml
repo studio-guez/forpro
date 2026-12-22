@@ -8,7 +8,7 @@ status:
   draft: true
   listed: true
 
-num: zero
+num: default
 
 options:
   preview: "{{ page.frontendUrl }}"
@@ -48,8 +48,6 @@ tabs:
                   en: Practical information
                   fr: Informations pratiques
                 type: headline
-              openToApplications:
-                extends: fields/openToApplications
               publishedDate:
                 extends: fields/publishedDate
               location:
@@ -94,6 +92,9 @@ tabs:
                   fr: Délai de candidature
                 type: date
                 required: true
+                help:
+                  en: The day after this date, the offer closes automatically. The page stays online but leaves the listing, the site search, the sitemap and search engines, and the application details are replaced by a notice.
+                  fr: Le lendemain de cette date, l'offre se ferme automatiquement. La page reste en ligne mais disparaît de la liste, de la recherche du site, du sitemap et des moteurs de recherche, et les informations de candidature sont remplacées par un message.
               applicationEmail:
                 label:
                   en: Send the application to

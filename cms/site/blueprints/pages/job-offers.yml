@@ -70,13 +70,9 @@ tabs:
           body:
             extends: fields/bodyExtra
       jobOffers:
-        type: pages
-        image: false
+        extends: sections/job-offers
         label:
           en: Job offers
           fr: Offres d'emploi
-        templates:
-          - job-offer
-        create: job-offer
 
   seo: tabs/seo
