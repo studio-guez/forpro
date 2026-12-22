@@ -1,0 +1,7 @@
+# Green open lock / orange closed lock. `page.isOpenToApplications` comes from the `applications` plugin.
+type: pages
+image:
+  query: false
+  icon: "{{ page.isOpenToApplications ? 'unlock' : 'lock' }}"
+  back: "{{ page.isOpenToApplications ? 'green-200' : 'orange-200' }}"
+  color: "{{ page.isOpenToApplications ? 'green-700' : 'orange-700' }}"
