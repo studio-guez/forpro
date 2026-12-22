@@ -184,6 +184,9 @@ JSON contract: the two copies drift and only one gets fixed.
 - In a route handler, use `kirby()->site()`, **not** `$this->site()`. Since Kirby 5.4 the
   latter resolves to `Find::site()`, which requires panel `access` permission and 404s on
   public (`auth => false`) routes.
+- Drafts always come last in Panel lists. A `pages` section without `sortBy` already does
+  this (published pages, then drafts), but a `sortBy` sorts drafts in with everything else:
+  start every `sortBy` with `isDraft asc` (`sortBy: isDraft asc dateStart desc`).
 - Know which kind of route you are adding. Three different registries are in play:
   - **site routes in `config.php`** — `global.json`, `search.json`, `pages/(:all).json`.
   - **plugin site routes** — `kirby-menu-du-jour/routes/index.php`: `/foodcourt`, `/foodlab`,
