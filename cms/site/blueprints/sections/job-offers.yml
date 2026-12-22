@@ -1,0 +1,10 @@
+type: pages
+image:
+  query: false
+  icon: "{{ page.isOpenToApplications ? 'unlock' : 'lock' }}"
+  back: "{{ page.isOpenToApplications ? 'green-200' : 'orange-200' }}"
+  color: "{{ page.isOpenToApplications ? 'green-700' : 'orange-700' }}"
+info: "{{ page.deadline.toDate('d.m.Y') }}"
+templates:
+  - job-offer
+create: job-offer
