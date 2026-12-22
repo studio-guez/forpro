@@ -99,6 +99,7 @@ tabs:
             label: "Offres d'emploi"
             type: pages
             image: false
+            info: "{{ page.deadline.toDate('d.m.Y') }}"
             parent: site.index.template("job-offers").first()
             limit: 10
             templates:

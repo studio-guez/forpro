@@ -72,6 +72,7 @@ tabs:
       jobOffers:
         type: pages
         image: false
+        info: "{{ page.deadline.toDate('d.m.Y') }}"
         label:
           en: Job offers
           fr: Offres d'emploi

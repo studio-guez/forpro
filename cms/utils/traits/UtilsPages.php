@@ -326,12 +326,23 @@ trait UtilsPages
      *
      * A closed one stays online — its page keeps its URL and says so — but it
      * leaves its listing, the site search and the sitemap, and is marked
-     * `noindex` for search engines. The field is missing from every page
-     * saved before it existed, and those have to keep counting as open, hence
-     * the `true` default rather than a bare `toBool()`.
+     * `noindex` for search engines.
+     *
+     * A job offer closes on its own once its `deadline` day is over (server
+     * time, Europe/Zurich); one without a deadline stays open. Its
+     * `openToApplications` value, left in the content of older offers, is
+     * ignored. A mission is closed by hand with that toggle, which is missing
+     * from every mission saved before it existed: those have to keep counting
+     * as open, hence the `true` default rather than a bare `toBool()`.
      */
     static function isOpenToApplications(\Kirby\Cms\Page $page): bool
     {
+        if ($page->intendedTemplate()->name() === 'job-offer') {
+            $deadline = $page->deadline()->toDate('Y-m-d');
+
+            return $deadline === null || $deadline >= date('Y-m-d');
+        }
+
         return $page->openToApplications()->toBool(true);
     }
 
