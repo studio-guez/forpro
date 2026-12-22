@@ -8,7 +8,7 @@ status:
   draft: true
   listed: true
 
-num: zero
+num: default
 
 options:
   preview: "{{ page.frontendUrl }}"

@@ -400,23 +400,14 @@ trait UtilsPages
     }
 
     /**
-     * Card payloads of the open job offers of a job offers index: newest
-     * `publishedDate` first, offers published the same day in title order.
+     * Card payloads of the open job offers of a job offers index, in the
+     * order editors set by drag and drop in the Panel.
      *
      * @return array<int,array>
      */
     static function getJobOffers(\Kirby\Cms\Pages $offers): array
     {
-        $items = self::filterOpenToApplications($offers)->values(fn($offer) => [
-            'page'  => $offer,
-            'date'  => (string)$offer->publishedDate()->toDate('Y-m-d'),
-            'title' => (string)$offer->title()->value(),
-        ]);
-
-        usort($items, fn(array $a, array $b) => strcmp($b['date'], $a['date'])
-            ?: self::compareTitles($a['title'], $b['title']));
-
-        return array_map(fn(array $entry) => self::getJobOfferCardData($entry['page']), $items);
+        return self::filterOpenToApplications($offers)->values(fn($offer) => self::getJobOfferCardData($offer));
     }
 
     /**
