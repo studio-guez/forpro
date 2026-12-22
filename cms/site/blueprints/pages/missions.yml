@@ -112,8 +112,7 @@ tabs:
               body:
                 extends: fields/bodyExtra
           missions:
-            type: pages
-            image: false
+            extends: sections/applications
             label:
               en: Missions
               fr: Missions

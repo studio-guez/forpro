@@ -102,9 +102,8 @@ tabs:
             limit: 10
 
           missions:
+            extends: sections/applications
             label: "Missions"
-            type: pages
-            image: false
             parent: site.index.template("missions").first()
             limit: 10
             sortBy: openToApplications desc publishedDate desc
